@@ -221,6 +221,7 @@ enum TemplateStore {
             "fields": [
                 "file": ["source": "file"],
                 "file_name": ["source": "ai", "field": "seo_name"],
+                "desc": ["source": "ai", "field": "description"],
                 "root_dir": ["source": "setting", "key": "uploadRootDir"],
                 "dir": ["source": "setting", "key": "uploadDir"],
                 "bucket_name": ["source": "setting", "key": "uploadBucket"],
