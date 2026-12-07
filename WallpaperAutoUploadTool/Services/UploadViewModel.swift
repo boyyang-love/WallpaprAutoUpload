@@ -102,10 +102,23 @@ final class UploadViewModel {
         panel.allowsMultipleSelection = false
 
         guard panel.runModal() == .OK, let url = panel.url else { return }
+        loadFolder(url)
+    }
 
+    /// 加载文件夹中的图片（选择面板和拖拽共用入口）
+    func loadFolder(_ url: URL) {
         selectedFolder = url.path
         errorMessage = nil
         loadImages(from: url)
+    }
+
+    /// 主动清空当前任务（文件夹、图片、选择、错误状态）
+    func clearAll() {
+        selectedFolder = ""
+        images = []
+        selectedIDs = []
+        errorMessage = nil
+        refreshID = UUID()
     }
 
     private func loadImages(from folder: URL) {

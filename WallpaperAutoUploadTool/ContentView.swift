@@ -28,6 +28,8 @@ struct ContentView: View {
     @Environment(AppSettings.self) private var settings
     @State private var selection: SidebarItem? = .upload
     @State private var showSetupGuide = false
+    // 提升到 ContentView 持有，侧栏切换回来时上传任务状态不丢失
+    @State private var uploadVM = UploadViewModel()
 
     var body: some View {
         NavigationSplitView {
@@ -39,7 +41,7 @@ struct ContentView: View {
         } detail: {
             switch selection {
             case .upload:
-                UploadView()
+                UploadView(vm: uploadVM)
             case .settings:
                 SettingsView()
             case .history:

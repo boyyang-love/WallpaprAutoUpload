@@ -11,7 +11,9 @@ import SwiftData
 struct UploadView: View {
     @Environment(AppSettings.self) private var settings
     @Environment(\.modelContext) private var modelContext
-    @State private var vm = UploadViewModel()
+    // 由 ContentView 持有，侧栏切换时状态不丢失
+    var vm: UploadViewModel
+    @State private var showClearConfirm = false
 
     private let columns = [GridItem(.adaptive(minimum: 220, maximum: 280), spacing: 12)]
 
@@ -31,13 +33,12 @@ struct UploadView: View {
         .dropDestination(for: URL.self) { urls, _ in
             guard let url = urls.first,
                   url.hasDirectoryPath else { return false }
-            vm.selectedFolder = url.path
-            // 直接调用加载，这里需要重新实现
+            vm.loadFolder(url)
             return true
         }
     }
 
-    // MARK: - 选择文件夹
+    // MARK: - 文件夹选择
 
     private var folderSection: some View {
         HStack {
@@ -55,6 +56,18 @@ struct UploadView: View {
 
             Spacer()
 
+            if vm.hasImages || !vm.selectedFolder.isEmpty {
+                Button("清空") {
+                    if vm.images.contains(where: { $0.analysis != nil }) {
+                        showClearConfirm = true
+                    } else {
+                        vm.clearAll()
+                    }
+                }
+                .buttonStyle(.bordered)
+                .disabled(vm.isAnalyzing || vm.isUploading)
+            }
+
             Button("选择文件夹") {
                 vm.selectFolder()
             }
@@ -62,6 +75,14 @@ struct UploadView: View {
         }
         .padding()
         .background(.quaternary.opacity(0.5), in: RoundedRectangle(cornerRadius: 8))
+        .alert("确定清空吗？", isPresented: $showClearConfirm) {
+            Button("取消", role: .cancel) {}
+            Button("清空", role: .destructive) {
+                vm.clearAll()
+            }
+        } message: {
+            Text("已加载的图片和分析结果将被清除")
+        }
     }
 
     // MARK: - 图片网格
@@ -355,6 +376,6 @@ private struct ImageCard: View {
 }
 
 #Preview {
-    UploadView()
+    UploadView(vm: UploadViewModel())
         .environment(AppSettings())
 }
